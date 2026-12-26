@@ -710,8 +710,13 @@ function lobby(){
   me0.peer.on('open',()=>{
     for(let i=1;i<=ROOMS;i++){const c=me0.peer.connect(ROOM+i,{reliable:true});c.on('open',()=>c.send({t:'q'}));c.on('data',d=>{if(d.t==='st')found[i]=d.n})}
     setTimeout(()=>{if(O!==me0)return;
-      screen('<h1>غرف الأونلاين</h1><p>كل غرفة لاتنين بس</p>',[...Array.from({length:ROOMS},(v,k)=>{const i=k+1,n=found[i]||0;
-        return[`غرفة ${i} — ${n==0?'فاضية (0/2)':n==1?'مستنية لاعب (1/2)':'مليانة (2/2)'}`,()=>n==0?host(i):n==1?join(i):lobby()]}),['🔄 تحديث',lobby],['رجوع',menu]])},3500);
+      const open=Object.keys(found).map(Number).sort((p,q)=>p-q);
+      const free=Array.from({length:ROOMS},(v,k)=>k+1).find(i=>!found[i]);
+      screen(`<h1>غرف الأونلاين</h1><p>${open.length?'ادخل غرفة مستنية، أو اعمل واحدة':'مفيش غرف مفتوحة، اعمل واحدة'}</p>`,[
+        ...(free?[['➕ اعمل غرفة',()=>host(free)]]:[]),
+        ...open.map(i=>[`غرفة ${i} — ${found[i]==1?'ادخل (1/2)':'مليانة (2/2)'}`,()=>found[i]==1?join(i):lobby()]),
+        ['🔄 تحديث',lobby],['رجوع',menu]]);
+    },3500);
   });
 }
 function watch(){const s=O;s.last=Date.now();s.timer=setInterval(()=>{send(s.conn,{t:'hi'});if(s.conn&&Date.now()-s.last>15000)drop()},1000)}
